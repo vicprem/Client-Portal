@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultancy Register — Premium Services Portal</title>
+  <meta name="description" content="AI-powered professional services portal — Business Consulting, Small Business Loans, Marketing Agencies and Marketing Strategy." />
+  <!-- React + Babel via CDN — no build step needed -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{height:100%;background:#0D1B2A;}
+    #root{min-height:100vh;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes pulse{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1.25)}}
+    ::-webkit-scrollbar{width:4px;height:4px}
+    ::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:2px}
+    input::placeholder,textarea::placeholder{color:rgba(255,255,255,.18)!important}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+
+const LOGO_SRC = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADBAM0DASIAAhEBAxEB/8QAHAABAQACAwEBAAAAAAAAAAAAAAQHCAIFBgED/8QAShAAAQMCAgMJDAcFCAMAAAAAAQACAwQFBhEHEyEIEjFBUWGRobEUIjI0UlNxc4GCk8IXNTZCRVSyFSN0wdEWVmJylOHj8DOSo//EABoBAQADAQEBAAAAAAAAAAAAAAAEBQYCAwH/xAA5EQACAQICBAsIAgEFAAAAAAAAAQIDBAURBiExQRJRYXGBkaGxwdHwExUiMjQ1UlMUQhYjYpLh4v/aAAwDAQACEQMRAD8A3LREQBERAEQkAZkgLjrI/Lb0oDki46yPy29KayPy29KA5IuOsj8tvSmsj8tvSgOSLjrI/Lb0prI/Lb0oDki46yPy29KayPy29KA5IuOsj8tvSmsj8tvSgOSLjrI/Lb0prI/Lb0oDki46yPy29KB7DwPb0oDkiIgCIiAIiIAiIgPjiGtLnEADaSVJrZ6okU/7qLzhG0+gJU51NUKUEiNo30uXHyBWAAAADIDgCAlFBATnJv5Xcr3Fcu4aTzLetUIgJ+4aTzLetO4aTzLetUIgJ+4aTzLetO4aTzLetUIgJ+4aTzLetO4aTzLetUIgJ+4aTzLetO4aTzLetUIgJ+4aTzLetO4aTzLetUIgJ+4aTzLetO4aTzLetUIgJ+4aTzLetfDQ0nmW9JVKICQ0Rj20sz4j5JObehcoKl2s1FQzVy8WXA70KlflVwNniLTscNrXchQH6ovwopjLD3+yRh3rxzhfugCIiAIiICS298JpTwvkPQOBVqW1+K++7tVSAIiIAiIgCLyGkDSFY8IQGOolFVcC3OOkicN9zb4/dHOfYCsAYu0kYrxPLJA+sfS0khybS0ubQRyE8LvacuZX+F6OXeILhr4Ycb8Fv7uUq73FqFq+DtlxLxNicQ48wnYXGO4XqmEw4YojrHj0hueXtyXkLtpxwvTscKCkr66QeDmwRsPtO3qWLMN6KsZXyJlQKFtDA/aJKx28JHLvci7qXt6HQH3jTW4j777zYabYPQS7+SuXheA2byuKzlJbcv8Aynl1lf8AzMTuNdKnkvXH5FEOnyidK0TYcnZGT3zm1IcQPRvRn0r0du0zYJqiBNUVdGScv31OT7e9zXnn6BLbvTvMQ1QdxZwNI7V0150D3aGPf2q9UtW4cLJozET6CN8OnJfXQ0arvgxm4/8ALxTQ9pi9LW4p9XgZvst6tN6pm1FquNNWRkZ5xSBxHMRwg7eA7V2C1BvOHsWYMr2zVVLWW+RhzjqYXHen0Pbs9mea9xgTTTdaCVlLiZhuFKTl3QxoE0Y9AyDh0HnKjXeidTge1sqiqR7ejc+w9qGOR4XAuI8F+ulGwyLr7BebZfbdHX2qsjqYHjwmnaOYjhB5iuwWRnCUJOMlk0XkZKSzi80ERFydBERASw95c5mDgewP/kqlL+LH1HzKpAEREAREQEtr8V993aqlLa/Fffd2qpAEREAWMNMmktuGWmzWcsku0jM3vO0UwI2HLgLuMD2lej0p4ujwfhiStbvH1sx1VLG7aC/LhPMBtPsHGtccF4duuO8V6jWyOdK8zVlU8b7eNJ75x5SeIcZWs0ewilVjK9u9VKPHvy8F2vUUeK384NW9D532DB+Fb/jq9S9zF0hLjJVVk5O9aSdpJ43HPg4StjcDaPsPYUgY6mpW1NcB31ZM0F5P+HiaPR1rvMOWW34ftEFrtkAip4hlzuPG4njJXW44xlZ8Hw0st2FRvalzmx6pm+2tyzz28688Txu6xar/AB7ZNQ3RW18/lsO7TDqNjD2tZ5y3t7ubzPRosZ/TbgzkuPwB/VPptwZyXH4A/qqz3HiP6ZdRL952n7EZMRYz+m3BnJcfgD+qfTbgzkuPwB/VPceI/pl1D3nafsRkmeGKohfDPEyWJ7S17HtBa4HhBB4QsRaSdDdHXRyXHCrG0lWBm6jJyik/yk+Cer0Lt49NWCneE+vZ6af+hXorDpAwfe36ugvlNrcwNXNnE4k8QDwM/ZmpNtTxbCpe1hCUVv1PJ855Vp2N6uBKSfTr6DWrCuIb/gPEUj4GSQysdq6qkmBDXgcThyjiPEtq8M3N15sNHdH0c1G6piDzDKMnMPJ6OQ8YyUF3wbh274gpb7X2+Oaspxk0nwX8GRcPvZcWf9F6Bd45i1viShOFPgz/ALPw5ed8xzhtjVtHKMp5x3LxCIizxahERAS/ix9R8yqUv4sfUfMqkAREQBERAS2vxX33dqqUtr8V993aqkARF0+N7r+xMJXS6jIvp6Z7oweAvyyb1kLulTlVmoR2t5dZzOahFyexGt+mrE0mJMbVEcMjnUVC401O0HYSDk5w9J4+QBZz0OYSbhXCUTZ2D9oVmU1SeNuY71nsHWSsAaJbT+3tIlsp52a2JspqJgdoIZ323mJAHtW2i2ulNdWlClh1LVFLN8vF25tmdwWm69Sd1PbnkvXYFhfdTfVtj9bN2NWaFhfdTfVtj9bN2NVJoz90pdPcyyxf6OfR3o8Tou0af22tNVXm8dwiCfVBop9Zvu9Bz8IZcK9f9ADf71H/AEH/ACLtNzB9kbl/HH9DVltW2M6QYhbX1SlSqZRT1alxcqIOH4Xa1raE5xzb5X5mEPoAb/eo/wCg/wCRPoAb/eo/6D/kWb0VX/lGK/t7I+RN9zWX4dr8zBFZoCqmtzo8SQyO5JaUsHSHFeSxLolxjZYXVDaSO4QN2udSOL3Af5SA7oBW0iKTQ0uxGnLObUlypLuyPGrgVrNfCmunzNU8FaScTYWmZAKh1ZRM711JUkkADiaeFvZzLY7BOK7Ti21CutkpzbkJoX7HxO5CP58BXRaTNG9qxZSS1NPHHR3drSY52tyEh5HjjHPwjqWv2GrveMBYxEzonxT00hiqqd+wPbxtPaD6CrepbWWkNCVW3jwK0dq4/Pn6yBCrcYVUUKr4VN7/AF3G3iKSzXGlu9qprlQyCSnqYxJG7mP81WsFKLg3GSyaNPGSks0ERFyfSX8WPqPmVSl/Fj6j5lUgCIiAIiICW1+K++7tVSltfivvu7VUgCx3uhq1lLo1qYXOIdVVEULMuM5789TCsiLFu6aje/ANK5rSQy4xuceQauQdpCtcDipYjRT/ACRCxJtWtRriPJblylY/EF3rSDv4qVsTTxZOdmf0BZ/WCdyy4d2XxnHq4T1uWdlN0rk3ilTPk7kRsESVnHp7wsL7qb6tsfrZuxqzQsL7qb6tsfrZuxq8tGfulLp7memL/Rz6O9Fu5g+yNy/jj+hqy2sSbmD7I3L+OP6GrLa40h+51ufwR9wn6OHreERFSliEREAWC905h+KOS34kgiDXSk01Q4DwiBmwnnyDh7As6LFm6ZkjbgOljc4b99wYWjPbsY/M9Y6VeaOVp0sSpcHe8nzMrcWhGdpPPdrPw3Ml0lqcLV1slkLxR1AdGCfBa8cA5sw4+0rLSwfuWGPyv0m3eEwj29+s4L7pLTjDE6qjxp9aTYwiTlZwb9awiIqIsiX8WPqPmVSl/Fj6j5lUgCIiAIiICW1+K++7tVSltfivvu7VUgC8Xpuo3VujK7sYM3RsZNwZ7GvBPUCvaL8LjSw11vqKKoaHw1ETopGnja4ZEdakWdf+PcQq/i0+pnjcU/a0pQ400a6bm26tosdSW+RxDK+mcxo2Zb9uThn7A4ekhbJLTu3z1WD8cslLTr7ZWkPafvb12RHtGfStvbfVwV9DBW0rxJBURtkjcONrhmCtTpjbZXMLmPyzXav+simwCtnSlSe2L9dp+6wvupvq2x+tm7GrNCwvupvq2x+tm7Gqr0Z+6UunuZNxf6OfR3ot3MH2RuX8cf0NWW1iTcwfZG5fxx/Q1ZbXGkP3Otz+CPuE/Rw9bwiIqUsQiLrL7iCyWODXXa50tI3iEkgDnehvCfYu4U51JcGCzfIcynGCzk8kdmtZtPWL4cR4jZQUEgkoLdvmNkacxLIfCcObYAPQTxrt9Kml192p5bNhkywUb82zVZ718o5Gj7rT0nm259Poa0ez4ouTLpconx2eneCS4Ed0OH3W83KfZ6N1gmFxwqm8QvvhaWpb9fi9iXWZrEb13sla2+vPa/W4ypufLBNZsDirqmFk9yk7oDSMiI8gGdIzd7yyMvjWta0NaAGgZADiX1Yy9upXdxOvPbJ5mht6CoUo047giIop7Ev4sfUfMqlL+LH1HzKpAEREAREQEtr8V993aqlLa/Fffd2qpAEREBgfdJYTMVXDiujjOrlyhrA0eC4eC8+kbPYOVU7nTGjNWcJXKcAgl9A5x4c9ro8+se3mWZbvbqO7Wyot1fC2amqGFkjDxj+vOtUtIOFLlgjEhhJl7nL9ZRVTdm+AOzaOBw4x7eMLeYPXpYvYvDa7ynH5XzbOrZzGZv6U7G5V3SXwvb65e823WF91N9W2P1s3Y1d3ok0n0mI4YLRd3tp7w1u9a47GVOQ4RyO5R0cg6TdTfVtj9bN2NVXg1lWssZp0qyyaz6dT1om39zTuMPnOm81q70W7mD7I3L+OP6GrLThm0jMjMcIWJdzB9kbl/HH9DVltQdIfudbn8ESMJ+jh63mvWk69aR8G311O/ENVLQzEupZ9Wzvm8h2bHD/deTdpMx25pBxDU5HkYwfyWy+NMOUGKbBPaa9uTXjOOQDN0TxwOH/eDMLWyFt0wBi59suIax0UgcyQDNpHE8crSOELR4fidCtYylC2jUrQWbjkk5Le1qevk3vnKPELWrb1k/aNQlvzerk2nX1OKcbXJrtZe7zMx4yc1kzw0j0DYudnwRjK/wAgfTWaue14B107TGwjl3zsgfYtnsGXuivtpbU07I45WgNmjbl3p5RzHiXeKHT02jKlwrWhGOfrYkiVDAlUylOq2vXOYXwRoQgp5oqzFFWyqyGfckGYZn/ifwkcwA9PLmSlp4KWnjp6aGOGGNoayNjQ1rQOAADgX6Is7f4nc38+FXlnxLcugubWzo2scqay7wiIoBKCIiAl/Fj6j5lUpfxY+o+ZVIAiIgCIiAltfivvu7VUpbX4r77u1VIAiIgC6rFWH7ZiWzS2u6QiSGTa1w8KN3E5p4iP+7F2qLunUlSkpweTWxnM4RnFxks0zVHSHo/vWDK3W5SVNvLs4ayNpAHM7LwXdvEupxBi2+X+00Vuu9V3Wyjc50Urx+8yIAyJ4xs49u07VuDNFHNE+GaNskb2lrmOGYcDwgjkWLca6FrLdXvq7FN+yaggnVb3fQuPo4W+zMcy3uGaVUKrir+PxR2Sy9NdHYZi8wWrDN2z1PavW06vc1Xm00lguFBV3Glp6p9XrGRSyhjnN3gGYz4eA8CzSCCMwQQeRarX/RVjW0Bz/wBmGuiBy39G7WH/ANfC6l0UNZizD0ZjhqrzamOdtax8kIJ9mWZXd9o/b4rWlc21wm5btvc/A+W2KVbKmqVWk9XQbjLw+mDClqxLh4vq6qnoq2ma51LUzPDWg5ZljifunL2cK12fjXGL2704mvGXNVvHYV+bLPiu/VZm/Z13uE8uRMronvLucuPavO00UrWdWNaVwo5b0vNo6r43C4g6apN5nf6McX1Vgu8cbpcw07wDfd69vGwnsK2as1ypbtbo66jfvo3jgPC08YPOtavogxqy1T3CWkgjdCwvFPrg6V+XEA3MZ82a7fRDjue1VhpKzvo3ECZhORcPKH+IcnH2UGk2GUKNSeJWElKnn/qKOvgv81luf9uvjOsMu6tu1RuE0nszNikXCnmiqIWTQyNkjeN81zTmCFzWeTTWaNMERF9AREQEv4sfUfMqlL+LH1HzKpAEREAREQEtr8V993aqlLa/FiOMPcD0qpAEREAREQBERAF8IB4QF9RAfN43yQvuQREAWCtOeAZKGpfjCwRua3faytiZ9x3nAOQ8fTy5Z1XGaOOaJ8UrGvje0tc1wzBB4QVYYbiE7Gt7SOtPU1ua3pkS8tIXVPgS27nxMwvoXx7HvW2yvlDYXHLM8ETz8p6is1DaMwta9K+DajA9/beLRG82iof3o2kROO0xk8nJ/ssl6IcbwXahhttVN+9Aygc47Tl9w844uULyxPD4YfKNe2121T5f9kvwfJ+PVxEHD7ucZO2r/Mu0ySiIohchERAS/ix9R8yqUo23Z3NDkelVIAiIgCIiAkpzqa6WE7BL+8Z6eNVr8auDXMG9dvZGnNjuQrhTVQc7UzjVzDhB4DzhAUoiIAiIgCIiAIiIAiIgCIiAkvNtorvbJ7dcIGz007C17HDr5jzrAA0b43w5iWUWihdX0AkBjmZMxhLc8wci4EOC2KRTre+lSoVLaUVKnNZOL2c6yayfL5EK6sadxKMm8mt6OpwtPd5rY1t7o+56th3pIc0iQeVsOw8y7ZEVbSg6cFFvPLe9pMislkEJABJOQC+OIa0ucQAOElRyPdWnVQ5iDPv5PK5gvQ+nKgzkfNVEbJHZN/yhVr4xrWNDWjIAZAL6gCIiAIiIAvznhimbvZWBw7F+iICTuSVn/hq5GDkcA5NRW/nR8IKtEBJqK386PhBNRW/nR8IKtEBJqK386PhBNRW/nR8IKtEBJqK386PhBNRW/nR8IKtEBJqK386PhBNRW/nR8IKtEBJqK386PhBNRW/nR8IKtEBJqK386PhBNRW/nR8IKtEBJqK386PhBNRWcdb/APIKtEBKKJrnB08skxHE47OhUtAaAGgADgAX1EAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB//2Q==";
+
+// ── Brand colours extracted from CR logo ──────────────────────────────────────
+const C = {
+  blue:      "#2D7DD2",
+  blueLight: "#4A9AE8",
+  blueDark:  "#1A5FA8",
+  green:     "#4CAF50",
+  yellow:    "#C8D400",
+  navy:      "#0D1B2A",
+  navyMid:   "#132237",
+  navyLight: "#1C3352",
+  border:    "rgba(45,125,210,0.22)",
+  muted:     "rgba(255,255,255,0.45)",
+  faint:     "rgba(255,255,255,0.06)",
+};
+
+// ── Services ──────────────────────────────────────────────────────────────────
+const SERVICES = {
+  "business-consulting": {
+    id:"business-consulting", name:"Business Consulting", icon:"◈",
+    color:"#2D7DD2", accent:"#4CAF50",
+    tagline:"Strategic growth advisory for ambitious businesses",
+    agentName:"ARIA", agentRole:"Business Strategy AI Agent",
+    agentDesc:"Qualifies your business profile, routes to the right consultant, prepares your engagement brief and manages your pipeline end-to-end.",
+  },
+  "small-business-loans": {
+    id:"small-business-loans", name:"Small Business Loans", icon:"◇",
+    color:"#1A7A4A", accent:"#C8D400",
+    tagline:"Fast, flexible funding matched to your business needs",
+    agentName:"FINN", agentRole:"Finance & Lending AI Agent",
+    agentDesc:"Assesses funding requirements, matches you to the best loan products, prepares your application and tracks approval milestones.",
+  },
+  "marketing-agencies": {
+    id:"marketing-agencies", name:"Marketing Agencies", icon:"◉",
+    color:"#4A7FC1", accent:"#C8D400",
+    tagline:"Find and onboard the perfect marketing agency partner",
+    agentName:"NOVA", agentRole:"Agency Matching AI Agent",
+    agentDesc:"Maps your brand needs, budget and goals to vetted agency partners, manages shortlisting and oversees onboarding.",
+  },
+  "marketing-strategy": {
+    id:"marketing-strategy", name:"Marketing Strategy Consulting", icon:"◎",
+    color:"#1A5FA8", accent:"#4CAF50",
+    tagline:"Bespoke strategy roadmaps that drive measurable growth",
+    agentName:"STRAT", agentRole:"Strategy AI Agent",
+    agentDesc:"Builds your marketing strategy brief, benchmarks competitors, defines KPIs and manages your consulting engagement end-to-end.",
+  },
+};
+
+const STAGES = [
+  {id:1,key:"intake",    label:"Lead Capture"},
+  {id:2,key:"nurture",   label:"Nurture"},
+  {id:3,key:"discovery", label:"Discovery"},
+  {id:4,key:"proposal",  label:"Proposal"},
+  {id:5,key:"contract",  label:"Contract"},
+  {id:6,key:"onboarding",label:"Onboarding"},
+  {id:7,key:"invoice",   label:"Invoice"},
+];
+
+const APPS = [
+  { cat:"CRM & Pipeline", col:"#2D7DD2", items:[
+    {name:"HubSpot CRM",  tier:"Free/Pro",     pri:"⭐ Essential",    why:"Auto-syncs leads, tracks all 7 deal stages, logs emails and triggers workflows via Zapier."},
+    {name:"Pipedrive",    tier:"£14/mo",        pri:"⭐ Essential",    why:"Visual pipeline built for consulting sales. Perfect for moving leads through all 7 funnel stages."},
+  ]},
+  { cat:"E-Signature & Contracts", col:"#1A7A4A", items:[
+    {name:"DocuSign",     tier:"£15/mo",        pri:"⭐ Essential",    why:"Industry-standard e-sign. Auto-populates contracts from lead data, fires webhook on signing to start onboarding."},
+    {name:"PandaDoc",     tier:"£19/mo",        pri:"🔥 Recommended", why:"Creates, sends and signs proposals AND contracts in one tool. Content library for CR-branded templates."},
+  ]},
+  { cat:"Email Automation", col:"#4A7FC1", items:[
+    {name:"ActiveCampaign",tier:"£29/mo",       pri:"⭐ Essential",    why:"Best-in-class automation sequences. Build the full 10-email funnel with branching logic and lead scoring."},
+    {name:"Mailchimp",    tier:"Free/£13/mo",   pri:"✓ Good Start",   why:"Simpler option for the nurture sequence. Good transactional email and basic automation."},
+  ]},
+  { cat:"Scheduling & Booking", col:"#1A5FA8", items:[
+    {name:"Calendly",     tier:"Free/£8/mo",    pri:"⭐ Essential",    why:"Embeds booking links in Stage 2 emails. Auto-confirms, sends reminders, pushes meeting data into CRM."},
+    {name:"TidyCal",      tier:"£29 lifetime",  pri:"🔥 Recommended", why:"One-time payment Calendly alternative. Integrates with Google/Outlook calendar and Zapier."},
+  ]},
+  { cat:"Invoicing & Payments", col:"#2D7DD2", items:[
+    {name:"Stripe",       tier:"1.5%+20p/txn",  pri:"⭐ Essential",    why:"Generates payment links automatically on invoice creation. Webhooks fire on payment to trigger receipts."},
+    {name:"QuickBooks",   tier:"£12/mo",         pri:"🔥 Recommended", why:"Full accounting and invoicing. Auto-generates VAT-compliant invoices and reconciles Stripe payments."},
+  ]},
+  { cat:"Automation Glue", col:"#1A7A4A", items:[
+    {name:"Zapier",       tier:"Free/£20/mo",   pri:"⭐ Essential",    why:"Connects all tools. New lead → HubSpot + ActiveCampaign + Calendly invite. 5,000+ integrations."},
+    {name:"Make",         tier:"Free/£9/mo",    pri:"🔥 Recommended", why:"More powerful than Zapier for complex flows. Build the entire 7-stage funnel as visual scenarios."},
+  ]},
+  { cat:"Document Generation", col:"#4A7FC1", items:[
+    {name:"PandaDoc",     tier:"£19/mo",        pri:"🔥 Recommended", why:"Generates branded PDFs from templates with dynamic field merging. Connects via Zapier/Make."},
+    {name:"Documint",     tier:"£19/mo",        pri:"✓ Good Start",   why:"Auto-fills Consultancy Register branded proposals, contracts and invoices from lead data."},
+  ]},
+  { cat:"Client Portal", col:"#1A5FA8", items:[
+    {name:"Copilot",      tier:"£29/mo",        pri:"⭐ Essential",    why:"White-label client portal for consultancies. Hosts checklists, files, contracts and invoices under your brand."},
+    {name:"ManyRequests", tier:"£79/mo",        pri:"🔥 Recommended", why:"Client portal + project management + billing. Clients see onboarding progress and pay from one branded URL."},
+  ]},
+];
+
+function genId()       { return Math.random().toString(36).slice(2,9).toUpperCase(); }
+function genLink(s,l)  { return `https://consultancyregister.com/portal/${s}/${l}`; }
+function tstamp()      { return new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); }
+function tdate()       { return new Date().toLocaleDateString("en-GB"); }
+
+function agentMsg(svcId, stage, name) {
+  const m = {
+    "business-consulting":{
+      intake:`Lead captured: ${name}. Running business qualification matrix. Engagement score: HIGH. Routing to senior consultant queue.`,
+      nurture:`Personalised outreach composed for ${name}. Booking link attached. Strategy preview included. Follow-up scheduled T+48hrs.`,
+      discovery:`Discovery brief received from ${name}. Benchmarking vs industry peers. Consultant briefing pack generated. Priority: URGENT.`,
+      proposal:`Proposal parameters locked for ${name}. Scope, pricing and timeline auto-generated. PDF queued for consultant sign-off.`,
+      contract:`Consulting agreement drafted for ${name}. E-signature token issued. Secure DocuSign link dispatched.`,
+      onboarding:`Onboarding sequence activated for ${name}. 5-step checklist initialised. Kickoff call slot reserved. Welcome pack sent.`,
+      invoice:`Invoice generated for ${name}. Stripe payment link embedded. Receipt automation armed. Awaiting payment.`,
+    },
+    "small-business-loans":{
+      intake:`Loan enquiry logged: ${name}. Pre-screening complete — basic eligibility PASS. Routing to FINN assessment engine.`,
+      nurture:`Assessment pack sent to ${name}. Lender panel shortlist: 3 matches identified. Document checklist dispatched.`,
+      discovery:`Full financial profile received from ${name}. Lender matching running. 2 strong product matches found.`,
+      proposal:`Funding proposal prepared for ${name}. Loan structure, rates and repayment schedule modelled.`,
+      contract:`Loan agreement generated for ${name}. Compliance checks PASS. E-signature link dispatched via DocuSign.`,
+      onboarding:`Funding confirmed for ${name}. Onboarding active: bank verification, ID check, drawdown schedule.`,
+      invoice:`Service fee invoice raised for ${name}. Stripe payment link live.`,
+    },
+    "marketing-agencies":{
+      intake:`Agency enquiry received: ${name}. Budget and channel requirements captured. Running NOVA matching matrix.`,
+      nurture:`Agency longlist prepared for ${name}: 4 vetted matches. Brief template sent. Discovery form link dispatched.`,
+      discovery:`Full agency brief received from ${name}. NOVA engine running. Top 2 agency recommendations locked.`,
+      proposal:`Agency shortlist proposal sent to ${name}. Credentials, pricing and case studies included.`,
+      contract:`Partnership agreement generated for ${name}. Agency and client terms aligned. DocuSign dispatched.`,
+      onboarding:`Agency onboarding started for ${name}. Brand assets checklist active. Kickoff call scheduled.`,
+      invoice:`Placement fee invoice raised for ${name}. Stripe payment link sent.`,
+    },
+    "marketing-strategy":{
+      intake:`Strategy enquiry captured: ${name}. Business stage and competitor data logged. STRAT analysis initiated.`,
+      nurture:`Strategy preview pack sent to ${name}. Competitor gap snapshot and 3 quick-win recommendations included.`,
+      discovery:`Full strategy brief received from ${name}. STRAT building bespoke 12-month roadmap. KPI framework prepared.`,
+      proposal:`Strategy proposal generated for ${name}: roadmap, channel mix, budget allocation and KPI targets.`,
+      contract:`Strategy consulting agreement drafted for ${name}. Scope, deliverables and milestones locked. DocuSign live.`,
+      onboarding:`Strategy engagement started for ${name}. Workshop schedule dispatched. Tools access provisioned.`,
+      invoice:`Consulting invoice raised for ${name}. Stripe payment link dispatched. Status: Active Client.`,
+    },
+  };
+  return m[svcId]?.[stage] ?? `Agent action complete — stage: ${stage}`;
+}
+
+// ── CR Logo Component ─────────────────────────────────────────────────────────
+function CRLogo({ size=36, showText=true, light=false }) {
+  return (
+    <div style={{display:"flex",alignItems:"center",gap:10}}>
+      <div style={{
+        width:size, height:size, borderRadius:size*0.2,
+        background:"#fff",
+        display:"flex", alignItems:"center", justifyContent:"center",
+        flexShrink:0,
+        boxShadow:"0 2px 8px rgba(0,0,0,0.25)",
+        overflow:"hidden",
+      }}>
+        <img
+          src={LOGO_SRC}
+          alt="Consultancy Register"
+          style={{width:"88%",height:"88%",objectFit:"contain",display:"block"}}
+        />
+      </div>
+      {showText && (
+        <div>
+          <div style={{
+            color: light ? "#fff" : C.blue,
+            fontFamily:"Georgia,serif", fontSize:size*0.42,
+            fontWeight:700, lineHeight:1.1, letterSpacing:0.2,
+            whiteSpace:"nowrap",
+          }}>
+            Consultancy Register
+          </div>
+          <div style={{
+            color:C.muted, fontSize:size*0.27, letterSpacing:2.5,
+            fontFamily:"'Courier New',monospace", lineHeight:1.2,
+          }}>
+            PREMIUM SERVICES
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Document Preview ──────────────────────────────────────────────────────────
+function DocPreview({ type, lead, svc, onClose }) {
+  const cfg = {
+    proposal:{
+      label:"PROPOSAL",
+      title:`${svc.name} — Engagement Proposal`,
+      sections:[
+        {h:"Prepared For", b:`${lead.name}\n${lead.company}\n${lead.email}`},
+        {h:"Scope of Services", b:`Consultancy Register will provide ${svc.name} services as detailed in this proposal. ${svc.agentName} has analysed your profile and prepared a tailored engagement plan.`},
+        {h:"Engagement Fee", b:"To be confirmed by your consultant based on discovery findings."},
+        {h:"Timeline", b:"Commencement within 5 business days of signed agreement."},
+        {h:"Next Step", b:"Please review and proceed to sign the attached Consulting Agreement."},
+      ],
+    },
+    contract:{
+      label:"AGREEMENT",
+      title:`${svc.name} — Consulting Agreement`,
+      sections:[
+        {h:"Parties", b:`Consultancy Register Ltd ("Consultant")\n${lead.company} ("Client")\nClient Contact: ${lead.name} — ${lead.email}`},
+        {h:"Services", b:`The Consultant agrees to provide ${svc.name} services as detailed in the agreed Scope of Work.`},
+        {h:"Fees & Payment", b:"Fees as per the accepted Proposal. Payment due within 14 days of invoice date."},
+        {h:"Confidentiality", b:"Both parties agree to keep all shared information strictly confidential."},
+        {h:"Signature", b:"Client e-signature captured via DocuSign secure link. Binding upon both parties signing."},
+      ],
+    },
+    invoice:{
+      label:"INVOICE",
+      title:`Tax Invoice — ${svc.name}`,
+      sections:[
+        {h:"Invoice To", b:`${lead.name}\n${lead.company}\n${lead.email}`},
+        {h:"Invoice Details", b:`Invoice No: INV-${lead.id}\nDate: ${tdate()}\nDue: 14 days from issue\nPayment: Stripe secure link`},
+        {h:"Services Rendered", b:`${svc.name} — Consulting Engagement\nRef: AGR-${lead.id}`},
+        {h:"Amount Due", b:"As per signed proposal. Stripe payment link sent separately."},
+        {h:"Payment", b:"Stripe secure payment link will be emailed directly. BACS details available on request."},
+      ],
+    },
+  };
+  const doc = cfg[type];
+  return (
+    <div onClick={onClose} onKeyDown={e=>e.key==="Escape"&&onClose()} tabIndex={-1} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.82)",zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:12,width:"100%",maxWidth:660,maxHeight:"90vh",overflowY:"auto",fontFamily:"Georgia,serif"}}>
+        {/* Doc header */}
+        <div style={{background:C.navy,padding:"22px 32px",borderRadius:"12px 12px 0 0",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <CRLogo size={36} showText={true} light={true} />
+          <button onClick={onClose} style={{background:"none",border:"none",color:"rgba(255,255,255,0.5)",fontSize:22,cursor:"pointer",lineHeight:1}}>✕</button>
+        </div>
+        <div style={{height:4,background:`linear-gradient(90deg,${C.blue},${C.green},${C.yellow})`}}></div>
+        {/* Print bar */}
+        <div style={{background:"#f8f8f8",borderBottom:"1px solid #eee",padding:"10px 24px",display:"flex",justifyContent:"flex-end",gap:10}}>
+          <button onClick={()=>window.print()} style={{background:"transparent",border:`1px solid ${C.blue}`,color:C.blue,padding:"5px 14px",borderRadius:4,cursor:"pointer",fontSize:11,fontFamily:"'Courier New',monospace"}}>🖨 Print / Save PDF</button>
+        </div>
+        {/* Body */}
+        <div style={{padding:"32px 36px"}}>
+          <div style={{color:"#aaa",fontSize:10,letterSpacing:3,fontFamily:"'Courier New',monospace",marginBottom:4}}>CONSULTANCY REGISTER — {doc.label}</div>
+          <h2 style={{color:C.navy,fontSize:24,fontWeight:700,margin:"0 0 6px"}}>{doc.title}</h2>
+          <div style={{color:C.blue,fontSize:11,fontFamily:"'Courier New',monospace",marginBottom:24}}>Ref: {type.toUpperCase().slice(0,3)}-{lead.id} · {tdate()}</div>
+          <div style={{height:2,background:`linear-gradient(90deg,${C.blue}33,transparent)`,marginBottom:24}}></div>
+          {doc.sections.map((s,i)=>(
+            <div key={i} style={{marginBottom:20}}>
+              <div style={{color:C.blue,fontSize:10,letterSpacing:2,fontFamily:"'Courier New',monospace",fontWeight:700,marginBottom:5}}>{s.h.toUpperCase()}</div>
+              <div style={{color:"#333",fontSize:14,lineHeight:1.7,whiteSpace:"pre-line"}}>{s.b}</div>
+              {i<doc.sections.length-1&&<div style={{height:1,background:"#eee",marginTop:16}}></div>}
+            </div>
+          ))}
+          {/* Footer */}
+          <div style={{marginTop:32,paddingTop:18,borderTop:`2px solid ${C.blue}20`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div style={{color:"#bbb",fontSize:11}}>consultancyregister.com/PremiumServices</div>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <div style={{width:26,height:26,borderRadius:6,background:"#f5f5f5",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
+                <img src={LOGO_SRC} alt="" style={{width:"85%",height:"85%",objectFit:"contain"}} />
+              </div>
+              <span style={{color:"#bbb",fontSize:11}}>Consultancy Register Ltd</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Toasts ────────────────────────────────────────────────────────────────────
+function Toasts({items, dismiss}) {
+  return (
+    <div style={{position:"fixed",top:20,right:20,zIndex:8000,display:"flex",flexDirection:"column",gap:8,maxWidth:370}}>
+      {items.map(n=>(
+        <div key={n.id} onClick={()=>dismiss(n.id)} style={{
+          background:n.type==="agent"?C.navyMid:"#0A3A1A",
+          border:`1px solid ${n.type==="agent"?C.blue:C.green}`,
+          borderLeft:`3px solid ${n.type==="agent"?C.blue:C.green}`,
+          color:"#fff",padding:"11px 15px",borderRadius:8,fontSize:12,
+          fontFamily:"'Courier New',monospace",cursor:"pointer",
+          boxShadow:"0 4px 20px rgba(0,0,0,0.5)",animation:"slideIn .3s ease",
+        }}>
+          {n.type==="agent"&&<span style={{color:C.blue,fontWeight:"bold"}}>◈ </span>}
+          {n.type==="success"&&<span style={{color:C.green}}>✓ </span>}
+          {n.msg}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── NavBar ────────────────────────────────────────────────────────────────────
+function NavBar({onHub, onEco, view}) {
+  return (
+    <div style={{
+      background:C.navy, borderBottom:`1px solid ${C.border}`,
+      padding:"13px 32px", display:"flex", justifyContent:"space-between",
+      alignItems:"center", position:"sticky", top:0, zIndex:200,
+    }}>
+      <button onClick={onHub} style={{background:"none",border:"none",cursor:"pointer",padding:0}}>
+        <CRLogo size={36} showText={true} />
+      </button>
+      <div style={{display:"flex",gap:10,alignItems:"center"}}>
+        <button onClick={onEco} style={{
+          background:view==="eco"?C.blue:"transparent",
+          border:`1px solid ${view==="eco"?C.blue:C.border}`,
+          color:view==="eco"?"#fff":C.muted,
+          padding:"7px 15px",borderRadius:6,cursor:"pointer",
+          fontSize:11,fontFamily:"'Courier New',monospace",letterSpacing:1,
+        }}>⚡ APP ECOSYSTEM</button>
+        <div style={{width:7,height:7,borderRadius:"50%",background:C.green,boxShadow:`0 0 7px ${C.green}`}}></div>
+        <span style={{color:C.muted,fontSize:10,fontFamily:"'Courier New',monospace"}}>4 AGENTS LIVE</span>
+      </div>
+    </div>
+  );
+}
+
+// ── Hub ───────────────────────────────────────────────────────────────────────
+function HubPage({onSelect}) {
+  const [hov,setHov]=useState(null);
+  return (
+    <div style={{background:C.navy,minHeight:"calc(100vh - 64px)"}}>
+      <div style={{textAlign:"center",padding:"68px 40px 44px",background:`radial-gradient(ellipse at top,${C.navyLight} 0%,${C.navy} 65%)`}}>
+        <div style={{display:"inline-flex",alignItems:"center",gap:8,background:`${C.blue}15`,border:`1px solid ${C.border}`,borderRadius:20,padding:"5px 16px",marginBottom:26}}>
+          <div style={{width:6,height:6,borderRadius:"50%",background:C.green,boxShadow:`0 0 5px ${C.green}`}}></div>
+          <span style={{color:C.blue,fontSize:10,fontFamily:"'Courier New',monospace",letterSpacing:3}}>AGENTIC CONVERSION PLATFORM · LIVE</span>
+        </div>
+        <h1 style={{color:"#fff",fontSize:"clamp(28px,4.5vw,48px)",fontFamily:"Georgia,serif",fontWeight:700,margin:"0 0 14px",lineHeight:1.2}}>
+          AI-Powered Professional Services.<br/>
+          <span style={{color:C.blue}}>Fully Automated Delivery.</span>
+        </h1>
+        <p style={{color:C.muted,fontSize:16,maxWidth:560,margin:"0 auto 56px",lineHeight:1.75}}>
+          Each service has a dedicated AI agent managing your journey from first enquiry through to signed contract, onboarding and invoice — with a unique portal link for every client.
+        </p>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:18,padding:"0 32px 72px",maxWidth:1160,margin:"0 auto"}}>
+        {Object.values(SERVICES).map(svc=>(
+          <div key={svc.id}
+            onMouseEnter={()=>setHov(svc.id)} onMouseLeave={()=>setHov(null)}
+            onClick={()=>onSelect(svc.id)}
+            style={{
+              background:hov===svc.id?`linear-gradient(135deg,${svc.color}1E,${svc.color}38)`:C.faint,
+              border:`1px solid ${hov===svc.id?svc.color:C.border}`,
+              borderRadius:12,padding:26,cursor:"pointer",
+              transition:"all .25s ease",
+              transform:hov===svc.id?"translateY(-5px)":"none",
+              boxShadow:hov===svc.id?`0 18px 44px rgba(0,0,0,0.45)`:"none",
+            }}>
+            <div style={{fontSize:26,marginBottom:12,color:svc.color}}>{svc.icon}</div>
+            <div style={{color:svc.accent,fontSize:9,letterSpacing:3,fontFamily:"'Courier New',monospace",marginBottom:5}}>AI AGENT: {svc.agentName}</div>
+            <h3 style={{color:"#fff",fontSize:16,fontWeight:700,margin:"0 0 8px",fontFamily:"'Courier New',monospace",lineHeight:1.3}}>{svc.name}</h3>
+            <p style={{color:C.muted,fontSize:13,margin:"0 0 16px",lineHeight:1.65}}>{svc.tagline}</p>
+            <div style={{background:`${svc.color}12`,border:`1px solid ${svc.color}2E`,borderRadius:6,padding:"9px 13px",fontSize:12,color:"rgba(255,255,255,0.52)",lineHeight:1.55}}>
+              {svc.agentDesc}
+            </div>
+            <div style={{marginTop:16,color:svc.color,fontSize:11,fontFamily:"'Courier New',monospace",display:"flex",alignItems:"center",gap:5}}>
+              Begin Journey <span>→</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Service Page ──────────────────────────────────────────────────────────────
+function ServicePage({svc, onApply, onDash, leads, onBack}) {
+  const cnt=Object.values(leads).filter(l=>l.service===svc.id).length;
+  return (
+    <div style={{background:C.navy,minHeight:"calc(100vh - 64px)"}}>
+      <div style={{background:`linear-gradient(135deg,${svc.color}1E,transparent)`,padding:"52px 40px",maxWidth:820,margin:"0 auto"}}>
+        <button onClick={onBack} style={{background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:"6px 14px",borderRadius:5,cursor:"pointer",fontSize:10,fontFamily:"'Courier New',monospace",letterSpacing:1,marginBottom:24,display:"inline-flex",alignItems:"center",gap:6}}>
+          ← ALL SERVICES
+        </button>
+        <div style={{display:"inline-flex",alignItems:"center",gap:8,background:`${svc.color}15`,border:`1px solid ${svc.color}40`,borderRadius:20,padding:"5px 15px",marginBottom:22}}>
+          <div style={{width:6,height:6,borderRadius:"50%",background:C.green,boxShadow:`0 0 5px ${C.green}`}}></div>
+          <span style={{color:svc.color,fontSize:9,fontFamily:"'Courier New',monospace",letterSpacing:2}}>{svc.agentName} · {svc.agentRole.toUpperCase()}</span>
+        </div>
+        <h1 style={{color:"#fff",fontSize:40,fontFamily:"Georgia,serif",fontWeight:700,margin:"0 0 12px",lineHeight:1.2}}>{svc.name}</h1>
+        <p style={{color:C.muted,fontSize:17,margin:"0 0 34px",lineHeight:1.7}}>{svc.tagline}</p>
+        <div style={{background:`${svc.color}0E`,border:`1px solid ${svc.color}30`,borderRadius:12,padding:24,marginBottom:34}}>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:12}}>
+            <div style={{width:38,height:38,borderRadius:9,background:"#fff",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,boxShadow:"0 2px 6px rgba(0,0,0,0.2)"}}>
+              <img src={LOGO_SRC} alt="" style={{width:"85%",height:"85%",objectFit:"contain"}} />
+            </div>
+            <div>
+              <div style={{color:"#fff",fontWeight:700,fontSize:14,fontFamily:"'Courier New',monospace"}}>{svc.agentName} — {svc.agentRole}</div>
+              <div style={{color:C.muted,fontSize:12}}>Consultancy Register AI Platform</div>
+            </div>
+            <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:5}}>
+              <div style={{width:7,height:7,borderRadius:"50%",background:C.green,boxShadow:`0 0 5px ${C.green}`}}></div>
+              <span style={{color:C.green,fontSize:10,fontFamily:"'Courier New',monospace"}}>ACTIVE</span>
+            </div>
+          </div>
+          <p style={{color:"rgba(255,255,255,0.58)",fontSize:13,lineHeight:1.7,margin:0}}>{svc.agentDesc} Once you submit, {svc.agentName} manages every stage automatically.</p>
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:38}}>
+          {STAGES.map(s=>(
+            <div key={s.key} style={{background:C.faint,border:`1px solid ${C.border}`,borderRadius:5,padding:"5px 11px",fontSize:10,color:C.muted,fontFamily:"'Courier New',monospace"}}>
+              {s.id}. {s.label}
+            </div>
+          ))}
+        </div>
+        <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
+          <button onClick={onApply} style={{background:`linear-gradient(135deg,${svc.color},${svc.color}CC)`,color:"#fff",border:"none",padding:"15px 42px",borderRadius:8,fontSize:14,cursor:"pointer",fontFamily:"'Courier New',monospace",letterSpacing:1,boxShadow:`0 6px 24px ${svc.color}44`}}>
+            BEGIN WITH {svc.agentName} →
+          </button>
+          {cnt>0&&<button onClick={onDash} style={{background:"transparent",color:svc.color,border:`1px solid ${svc.color}`,padding:"15px 26px",borderRadius:8,fontSize:14,cursor:"pointer",fontFamily:"'Courier New',monospace"}}>PIPELINE ({cnt})</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Apply Form ────────────────────────────────────────────────────────────────
+function ApplyPage({svc,onSubmit,onBack}) {
+  const [f,setF]=useState({name:"",email:"",phone:"",company:"",challenge:"",ct:"Morning"});
+  const [busy,setBusy]=useState(false);
+  const [thinking,setThinking]=useState(false);
+  const [errors,setErrors]=useState({});
+
+  const emailRx=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function validate(){
+    const e={};
+    if(!f.name.trim()) e.name="Name is required";
+    if(!f.email.trim()) e.email="Email is required";
+    else if(!emailRx.test(f.email)) e.email="Enter a valid email address";
+    if(!f.company.trim()) e.company="Company is required";
+    return e;
+  }
+  const ok=f.name&&f.email&&f.company&&emailRx.test(f.email);
+
+  async function go(){
+    const e=validate();
+    if(Object.keys(e).length){setErrors(e);return;}
+    setBusy(true);setThinking(true);
+    await new Promise(r=>setTimeout(r,1800));
+    setThinking(false);
+    onSubmit(f);
+  }
+
+  const inp=(key,lbl,type="text",ph="")=>(
+    <div style={{marginBottom:17}}>
+      <label style={{display:"block",color:errors[key]?"#ff6b6b":C.muted,fontSize:10,letterSpacing:2,fontFamily:"'Courier New',monospace",marginBottom:5}}>{lbl.toUpperCase()}{(key==="name"||key==="email"||key==="company")?" *":""}</label>
+      <input type={type} value={f[key]} placeholder={ph}
+        onChange={e=>{setF({...f,[key]:e.target.value});if(errors[key])setErrors({...errors,[key]:undefined});}}
+        style={{width:"100%",background:"rgba(255,255,255,0.05)",border:`1px solid ${errors[key]?"#ff6b6b":C.border}`,borderRadius:6,padding:"11px 14px",color:"#fff",fontSize:14,fontFamily:"Georgia,serif",outline:"none",boxSizing:"border-box"}}
+        onFocus={e=>e.target.style.borderColor=errors[key]?"#ff6b6b":svc.color}
+        onBlur={e=>e.target.style.borderColor=errors[key]?"#ff6b6b":C.border}
+      />
+      {errors[key]&&<div style={{color:"#ff6b6b",fontSize:10,marginTop:4,fontFamily:"'Courier New',monospace"}}>{errors[key]}</div>}
+    </div>
+  );
+
+  return (
+    <div style={{background:C.navy,minHeight:"calc(100vh - 64px)",display:"flex",justifyContent:"center",padding:"48px 20px"}}>
+      <div style={{width:"100%",maxWidth:540}}>
+        <button onClick={onBack} disabled={busy} style={{background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:"6px 14px",borderRadius:5,cursor:busy?"not-allowed":"pointer",fontSize:10,fontFamily:"'Courier New',monospace",letterSpacing:1,marginBottom:18,display:"inline-flex",alignItems:"center",gap:6,opacity:busy?0.4:1}}>
+          ← BACK TO SERVICE
+        </button>
+        {/* Doc-style branded header */}
+        <div style={{background:C.navyMid,border:`1px solid ${C.border}`,borderRadius:"10px 10px 0 0",padding:"18px 26px",display:"flex",alignItems:"center",gap:12}}>
+          <div style={{width:34,height:34,borderRadius:8,background:"#fff",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,boxShadow:"0 2px 6px rgba(0,0,0,0.25)"}}>
+            <img src={LOGO_SRC} alt="CR" style={{width:"85%",height:"85%",objectFit:"contain"}} />
+          </div>
+          <div>
+            <div style={{color:C.blue,fontSize:9,letterSpacing:3,fontFamily:"'Courier New',monospace",lineHeight:1}}>CONSULTANCY REGISTER</div>
+            <div style={{color:"#fff",fontSize:12,fontFamily:"'Courier New',monospace",lineHeight:1.4}}>{svc.name} — Stage 1: Lead Capture</div>
+          </div>
+        </div>
+        <div style={{height:3,background:`linear-gradient(90deg,${C.blue},${C.green},${C.yellow})`}}></div>
+        <div style={{background:C.navyMid,border:`1px solid ${C.border}`,borderTop:"none",borderRadius:"0 0 10px 10px",padding:"28px 26px"}}>
+          <div style={{color:svc.accent,fontSize:9,letterSpacing:3,fontFamily:"'Courier New',monospace",marginBottom:7}}>STAGE 1 OF 7</div>
+          <h2 style={{color:"#fff",fontSize:24,fontFamily:"Georgia,serif",fontWeight:700,margin:"0 0 5px"}}>Tell us about your business</h2>
+          <p style={{color:C.muted,fontSize:13,margin:"0 0 26px"}}>{svc.agentName} will review your submission and respond within minutes.</p>
+          {thinking&&(
+            <div style={{background:`${svc.color}15`,border:`1px solid ${svc.color}40`,borderRadius:8,padding:13,marginBottom:20,display:"flex",alignItems:"center",gap:10}}>
+              <div style={{color:svc.color,fontSize:11,fontFamily:"'Courier New',monospace"}}>◈ {svc.agentName} processing your submission</div>
+              <div style={{display:"flex",gap:3}}>{[0,1,2].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:svc.color,animation:`pulse 1s ${i*.33}s infinite`}}></div>)}</div>
+            </div>
+          )}
+          {inp("name","Full Name","text","Jane Smith")}
+          {inp("email","Email Address","email","jane@company.com")}
+          {inp("phone","Phone Number","tel","+44 7000 000000")}
+          {inp("company","Company Name","text","Acme Ltd")}
+          <div style={{marginBottom:17}}>
+            <label style={{display:"block",color:C.muted,fontSize:10,letterSpacing:2,fontFamily:"'Courier New',monospace",marginBottom:5}}>YOUR MAIN CHALLENGE</label>
+            <textarea value={f.challenge} onChange={e=>setF({...f,challenge:e.target.value})} rows={3}
+              placeholder="Describe the challenge you are looking to solve..."
+              style={{width:"100%",background:"rgba(255,255,255,0.05)",border:`1px solid ${C.border}`,borderRadius:6,padding:"11px 14px",color:"#fff",fontSize:13,fontFamily:"Georgia,serif",outline:"none",resize:"vertical",boxSizing:"border-box"}}
+              onFocus={e=>e.target.style.borderColor=svc.color}
+              onBlur={e=>e.target.style.borderColor=C.border}
+            />
+          </div>
+          <div style={{marginBottom:26}}>
+            <label style={{display:"block",color:C.muted,fontSize:10,letterSpacing:2,fontFamily:"'Courier New',monospace",marginBottom:7}}>PREFERRED CONTACT TIME</label>
+            <div style={{display:"flex",gap:8}}>
+              {["Morning","Afternoon","Evening"].map(t=>(
+                <button key={t} onClick={()=>setF({...f,ct:t})} style={{flex:1,padding:"9px 0",background:f.ct===t?svc.color:"rgba(255,255,255,0.04)",border:`1px solid ${f.ct===t?svc.color:C.border}`,borderRadius:6,color:"#fff",cursor:"pointer",fontSize:13,transition:"all .2s"}}>{t}</button>
+              ))}
+            </div>
+          </div>
+          <button onClick={go} disabled={busy||!ok} style={{
+            width:"100%",
+            background:!ok?"rgba(255,255,255,0.07)":`linear-gradient(135deg,${svc.color},${svc.color}BB)`,
+            color:"#fff",border:"none",padding:"14px",borderRadius:8,
+            fontSize:14,cursor:!ok?"not-allowed":"pointer",
+            fontFamily:"'Courier New',monospace",letterSpacing:1,
+            boxShadow:ok?`0 6px 20px ${svc.color}44`:"none",
+          }}>
+            {busy?`◈ ${svc.agentName} PROCESSING...`:`SUBMIT TO ${svc.agentName} →`}
+          </button>
+          <div style={{marginTop:14,textAlign:"center",color:C.muted,fontSize:10}}>
+            Handled securely by Consultancy Register — consultancyregister.com
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function Dashboard({svc,leads,onViewLead,onBack}) {
+  const sl=Object.values(leads).filter(l=>l.service===svc.id);
+  const byStage={};
+  STAGES.forEach(s=>{byStage[s.key]=sl.filter(l=>l.stage===s.key);});
+  const stats=[
+    {l:"Total Leads",v:sl.length},
+    {l:"Qualified",  v:sl.filter(l=>["discovery","proposal","contract","onboarding","invoice"].includes(l.stage)).length},
+    {l:"Contracted", v:sl.filter(l=>["onboarding","invoice"].includes(l.stage)).length},
+    {l:"Invoiced",   v:sl.filter(l=>l.stage==="invoice").length},
+  ];
+  return (
+    <div style={{background:C.navy,minHeight:"calc(100vh - 64px)"}}>
+      <div style={{padding:"18px 26px 0",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <div style={{color:"#fff",fontSize:16,fontFamily:"Georgia,serif",fontWeight:700}}>{svc.agentName} · Pipeline Dashboard</div>
+        <button onClick={onBack} style={{background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:"6px 14px",borderRadius:5,cursor:"pointer",fontSize:10,fontFamily:"'Courier New',monospace",letterSpacing:1}}>
+          ← BACK TO SERVICE
+        </button>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,padding:"14px 26px 0"}}>
+        {stats.map(s=>(
+          <div key={s.l} style={{background:C.navyMid,border:`1px solid ${C.border}`,borderRadius:8,padding:"14px 18px"}}>
+            <div style={{color:C.blue,fontSize:28,fontWeight:700,fontFamily:"'Courier New',monospace"}}>{s.v}</div>
+            <div style={{color:C.muted,fontSize:9,letterSpacing:2}}>{s.l.toUpperCase()}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{overflowX:"auto",padding:"18px 26px 40px"}}>
+        {sl.length===0?(
+          <div style={{textAlign:"center",padding:"60px 20px",color:C.muted}}>
+            <div style={{fontSize:32,marginBottom:12}}>◈</div>
+            <div style={{fontSize:15,fontFamily:"Georgia,serif",color:"rgba(255,255,255,0.5)",marginBottom:8}}>No leads yet for {svc.name}</div>
+            <div style={{fontSize:12,fontFamily:"'Courier New',monospace",color:C.muted}}>Submit your first enquiry to begin the pipeline.</div>
+          </div>
+        ):(
+        <div style={{display:"flex",gap:10,minWidth:"max-content"}}>
+          {STAGES.map(stage=>(
+            <div key={stage.key} style={{width:200,background:C.navyMid,border:`1px solid ${C.border}`,borderRadius:10,padding:13}}>
+              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:10}}>
+                <span style={{color:svc.color,fontSize:13}}>{stage.id}.</span>
+                <span style={{color:C.muted,fontSize:9,letterSpacing:1}}>{stage.label.toUpperCase()}</span>
+                <span style={{marginLeft:"auto",background:`${svc.color}26`,color:svc.color,fontSize:10,padding:"1px 6px",borderRadius:8}}>{(byStage[stage.key]||[]).length}</span>
+              </div>
+              {(byStage[stage.key]||[]).map(lead=>(
+                <div key={lead.id} onClick={()=>onViewLead(lead.id)}
+                  style={{background:"rgba(255,255,255,0.04)",border:`1px solid ${svc.color}25`,borderRadius:6,padding:9,cursor:"pointer",marginBottom:7,transition:"border .2s"}}
+                  onMouseEnter={e=>e.currentTarget.style.borderColor=svc.color}
+                  onMouseLeave={e=>e.currentTarget.style.borderColor=`${svc.color}25`}>
+                  <div style={{color:"#fff",fontSize:12,fontWeight:700,marginBottom:2}}>{lead.name}</div>
+                  <div style={{color:C.muted,fontSize:10,marginBottom:4}}>{lead.company}</div>
+                  <div style={{color:svc.accent,fontSize:9}}>{lead.time}</div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        )}
+      </div>
+    </div>
+  );
+}
+// ── Lead Detail ───────────────────────────────────────────────────────────────
+function LeadDetail({lead,svc,onAction,logs,onCopyLink,onShowDoc,onBack}) {
+  const cIdx=STAGES.findIndex(s=>s.key===lead.stage);
+  const next=STAGES[cIdx+1];
+  const link=genLink(svc.id,lead.id);
+  const actionLabel={
+    nurture:   "Send Nurture Email + Booking Link",
+    discovery: "Mark Discovery Form Complete",
+    proposal:  "Generate & Send Branded Proposal",
+    contract:  "Generate Contract for E-Signature",
+    onboarding:"Activate Client Onboarding Portal",
+    invoice:   "Generate & Send Invoice",
+  };
+  return (
+    <div style={{background:C.navy,minHeight:"calc(100vh - 64px)",display:"grid",gridTemplateColumns:"1fr 320px"}}>
+      <div style={{padding:"26px 34px",overflowY:"auto"}}>
+        {/* Back button */}
+        <button onClick={onBack} style={{background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:"6px 14px",borderRadius:5,cursor:"pointer",fontSize:10,fontFamily:"'Courier New',monospace",letterSpacing:1,marginBottom:22,display:"inline-flex",alignItems:"center",gap:6}}>
+          ← BACK TO PIPELINE
+        </button>
+        {/* Progress */}
+        <div style={{marginBottom:26}}>
+          <div style={{color:C.muted,fontSize:9,letterSpacing:2,marginBottom:8}}>FUNNEL PROGRESS — STAGE {cIdx+1} OF {STAGES.length}</div>
+          <div style={{display:"flex",gap:3,marginBottom:5}}>
+            {STAGES.map((s,i)=><div key={s.key} style={{flex:1,height:4,borderRadius:2,background:i<=cIdx?svc.color:"rgba(255,255,255,0.09)",transition:"all .4s"}}></div>)}
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between"}}>
+            <span style={{color:C.muted,fontSize:9}}>{STAGES[cIdx]?.label}</span>
+            <span style={{color:svc.color,fontSize:9}}>{Math.round(((cIdx+1)/STAGES.length)*100)}% complete</span>
+          </div>
+        </div>
+
+        {/* Profile */}
+        <div style={{background:C.navyMid,border:`1px solid ${C.border}`,borderRadius:10,padding:20,marginBottom:18}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14}}>
+            <div style={{width:30,height:30,borderRadius:7,background:"#fff",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,boxShadow:"0 2px 5px rgba(0,0,0,0.2)"}}>
+              <img src={LOGO_SRC} alt="" style={{width:"85%",height:"85%",objectFit:"contain"}} />
+            </div>
+            <div style={{color:C.muted,fontSize:9,letterSpacing:2,fontFamily:"'Courier New',monospace"}}>CLIENT PROFILE — {lead.id}</div>
+          </div>
+          {[["Name",lead.name],["Email",lead.email],["Company",lead.company],["Phone",lead.phone||"—"],["Challenge",lead.challenge||"—"],["Contact Time",lead.ct],["Service",svc.name],["Submitted",`${lead.time} · ${lead.date}`]].map(([k,v])=>(
+            <div key={k} style={{display:"flex",gap:12,padding:"6px 0",borderBottom:"1px solid rgba(255,255,255,0.04)"}}>
+              <div style={{color:C.muted,fontSize:11,width:106,flexShrink:0}}>{k}</div>
+              <div style={{color:"#fff",fontSize:12,wordBreak:"break-word"}}>{v}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Portal link */}
+        <div style={{background:`${C.blue}0C`,border:`1px solid ${C.border}`,borderRadius:10,padding:18,marginBottom:18}}>
+          <div style={{color:C.muted,fontSize:9,letterSpacing:2,fontFamily:"'Courier New',monospace",marginBottom:7}}>SHAREABLE CLIENT PORTAL LINK</div>
+          <div style={{color:C.blue,fontSize:11,wordBreak:"break-all",background:"rgba(0,0,0,0.3)",padding:"9px 12px",borderRadius:5,marginBottom:9,fontFamily:"'Courier New',monospace"}}>{link}</div>
+          <div style={{color:C.muted,fontSize:11,marginBottom:10,lineHeight:1.5}}>Attach to any email, letter, proposal or onboarding form sent to {lead.name}.</div>
+          <button onClick={()=>onCopyLink(link)} style={{background:`${C.blue}1E`,border:`1px solid ${C.blue}`,color:C.blue,padding:"7px 16px",borderRadius:5,cursor:"pointer",fontSize:10,fontFamily:"'Courier New',monospace",letterSpacing:1}}>
+            ⎘ COPY PORTAL LINK
+          </button>
+        </div>
+
+        {/* Docs */}
+        {cIdx>=3&&(
+          <div style={{background:C.navyMid,border:`1px solid ${C.border}`,borderRadius:10,padding:18,marginBottom:18}}>
+            <div style={{color:C.muted,fontSize:9,letterSpacing:2,marginBottom:12}}>BRANDED DOCUMENTS</div>
+            <div style={{display:"flex",gap:9,flexWrap:"wrap"}}>
+              {cIdx>=3&&<button onClick={()=>onShowDoc("proposal")} style={{background:`${C.blue}15`,border:`1px solid ${C.border}`,color:"#fff",padding:"8px 14px",borderRadius:5,cursor:"pointer",fontSize:11,fontFamily:"'Courier New',monospace"}}>📄 Proposal</button>}
+              {cIdx>=4&&<button onClick={()=>onShowDoc("contract")} style={{background:`${C.blue}15`,border:`1px solid ${C.border}`,color:"#fff",padding:"8px 14px",borderRadius:5,cursor:"pointer",fontSize:11,fontFamily:"'Courier New',monospace"}}>✍ Contract</button>}
+              {cIdx>=6&&<button onClick={()=>onShowDoc("invoice")}  style={{background:`${C.blue}15`,border:`1px solid ${C.border}`,color:"#fff",padding:"8px 14px",borderRadius:5,cursor:"pointer",fontSize:11,fontFamily:"'Courier New',monospace"}}>🧾 Invoice</button>}
+            </div>
+          </div>
+        )}
+
+        {/* Next action */}
+        {next?(
+          <div style={{background:C.navyMid,border:`1px solid ${svc.color}40`,borderRadius:10,padding:20}}>
+            <div style={{color:C.muted,fontSize:9,letterSpacing:2,marginBottom:10}}>NEXT AGENT ACTION</div>
+            <div style={{color:"#fff",fontSize:14,fontFamily:"Georgia,serif",marginBottom:14}}>{actionLabel[next.key]}</div>
+            <button onClick={()=>onAction(lead.id,next.key)} style={{background:`linear-gradient(135deg,${svc.color},${svc.color}CC)`,color:"#fff",border:"none",padding:"11px 24px",borderRadius:6,cursor:"pointer",fontSize:11,fontFamily:"'Courier New',monospace",letterSpacing:1,boxShadow:`0 4px 14px ${svc.color}44`}}>
+              ◈ TRIGGER {svc.agentName} →
+            </button>
+          </div>
+        ):(
+          <div style={{background:"rgba(76,175,80,0.08)",border:"1px solid rgba(76,175,80,0.28)",borderRadius:10,padding:20,textAlign:"center"}}>
+            <div style={{color:C.green,fontSize:20,marginBottom:6}}>✓</div>
+            <div style={{color:C.green,fontSize:13,fontFamily:"'Courier New',monospace"}}>All 7 stages complete. {lead.name} is an Active Client.</div>
+          </div>
+        )}
+      </div>
+
+      {/* Agent log */}
+      <div style={{borderLeft:`1px solid ${C.border}`,background:"rgba(0,0,0,0.22)",display:"flex",flexDirection:"column"}}>
+        <div style={{padding:"16px 20px",borderBottom:`1px solid ${C.border}`,display:"flex",alignItems:"center",gap:8}}>
+          <div style={{width:7,height:7,borderRadius:"50%",background:C.green,boxShadow:`0 0 5px ${C.green}`}}></div>
+          <span style={{color:C.muted,fontSize:10,fontFamily:"'Courier New',monospace"}}>◈ {svc.agentName} ACTIVITY LOG</span>
+        </div>
+        <div style={{flex:1,overflowY:"auto",padding:"12px 18px",display:"flex",flexDirection:"column",gap:9}}>
+          {(!logs||logs.length===0)&&<div style={{color:"rgba(255,255,255,0.14)",fontSize:11,textAlign:"center",marginTop:36}}>No activity yet.</div>}
+          {(logs||[]).map((lg,i)=>(
+            <div key={i} style={{background:"rgba(255,255,255,0.03)",border:`1px solid ${lg.type==="agent"?svc.color+"2E":C.border}`,borderRadius:6,padding:"8px 11px"}}>
+              <div style={{color:"rgba(255,255,255,0.22)",fontSize:9,fontFamily:"'Courier New',monospace",marginBottom:3}}>{lg.time}</div>
+              <div style={{color:lg.type==="agent"?"#fff":C.muted,fontSize:11,lineHeight:1.55}}>
+                {lg.type==="agent"&&<span style={{color:svc.color}}>◈ {svc.agentName}: </span>}
+                {lg.msg}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Ecosystem ─────────────────────────────────────────────────────────────────
+function EcoPage() {
+  const [open,setOpen]=useState(null);
+  return (
+    <div style={{background:C.navy,minHeight:"calc(100vh - 64px)",padding:"44px 32px"}}>
+      <div style={{maxWidth:1060,margin:"0 auto"}}>
+        <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:10}}>
+          <div style={{width:46,height:46,borderRadius:11,background:"#fff",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",boxShadow:"0 2px 10px rgba(0,0,0,0.3)",flexShrink:0}}>
+            <img src={LOGO_SRC} alt="CR" style={{width:"85%",height:"85%",objectFit:"contain"}} />
+          </div>
+          <div>
+            <div style={{color:C.blue,fontSize:9,letterSpacing:3,fontFamily:"'Courier New',monospace"}}>CONSULTANCY REGISTER</div>
+            <h2 style={{color:"#fff",fontSize:24,fontFamily:"Georgia,serif",fontWeight:700,margin:0}}>Recommended App Ecosystem</h2>
+          </div>
+        </div>
+        <p style={{color:C.muted,fontSize:14,maxWidth:660,margin:"0 0 36px",lineHeight:1.75}}>
+          These apps, integrated together, supercharge the Consultancy Register client portal — creating a fully automated, zero-handoff service delivery pipeline across all 4 services.
+        </p>
+
+        {/* Stack strip */}
+        <div style={{background:C.navyMid,border:`1px solid ${C.border}`,borderRadius:10,padding:"17px 24px",marginBottom:36}}>
+          <div style={{color:C.muted,fontSize:9,letterSpacing:3,fontFamily:"'Courier New',monospace",marginBottom:12}}>IDEAL STACK — CONNECTED VIA ZAPIER / MAKE</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center"}}>
+            {["CR Portal","→","HubSpot","→","ActiveCampaign","→","Calendly","→","PandaDoc","→","DocuSign","→","Copilot","→","Stripe","→","QuickBooks"].map((s,i)=>(
+              <div key={i} style={{
+                background:s==="→"?"transparent":`${C.blue}15`,
+                border:s==="→"?"none":`1px solid ${C.border}`,
+                color:s==="→"?C.muted:"#fff",
+                padding:s==="→"?"0 2px":"6px 11px",
+                borderRadius:s==="→"?0:5,
+                fontSize:s==="→"?16:11,
+                fontFamily:"'Courier New',monospace",
+              }}>{s}</div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))",gap:18}}>
+          {APPS.map((cat,ci)=>(
+            <div key={ci} style={{background:C.navyMid,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden"}}>
+              <div style={{background:`${cat.col}15`,borderBottom:`1px solid ${C.border}`,padding:"12px 18px",display:"flex",alignItems:"center",gap:7}}>
+                <div style={{width:7,height:7,borderRadius:"50%",background:cat.col}}></div>
+                <span style={{color:"#fff",fontSize:12,fontWeight:700,fontFamily:"'Courier New',monospace"}}>{cat.cat.toUpperCase()}</span>
+              </div>
+              <div style={{padding:14,display:"flex",flexDirection:"column",gap:10}}>
+                {cat.items.map((app,ai)=>(
+                  <div key={ai} onClick={()=>setOpen(open===`${ci}-${ai}`?null:`${ci}-${ai}`)}
+                    style={{background:"rgba(255,255,255,0.04)",border:`1px solid ${C.border}`,borderRadius:7,padding:12,cursor:"pointer",transition:"border .2s"}}
+                    onMouseEnter={e=>e.currentTarget.style.borderColor=cat.col}
+                    onMouseLeave={e=>e.currentTarget.style.borderColor=C.border}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:5}}>
+                      <div>
+                        <div style={{color:"#fff",fontSize:13,fontWeight:700,marginBottom:2}}>{app.name}</div>
+                        <div style={{display:"flex",gap:7}}>
+                          <span style={{color:cat.col,fontSize:10,fontFamily:"'Courier New',monospace"}}>{app.pri}</span>
+                          <span style={{color:C.muted,fontSize:10}}>{app.tier}</span>
+                        </div>
+                      </div>
+                      <span style={{color:C.muted,fontSize:14}}>{open===`${ci}-${ai}`?"▲":"▼"}</span>
+                    </div>
+                    {open===`${ci}-${ai}`&&(
+                      <div style={{color:"rgba(255,255,255,0.58)",fontSize:12,lineHeight:1.65,marginTop:8,paddingTop:8,borderTop:"1px solid rgba(255,255,255,0.06)"}}>{app.why}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{marginTop:32,background:`${C.blue}0C`,border:`1px solid ${C.border}`,borderRadius:10,padding:"22px 26px",display:"flex",gap:14,alignItems:"flex-start"}}>
+          <div style={{width:40,height:40,borderRadius:9,background:"#fff",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,boxShadow:"0 2px 8px rgba(0,0,0,0.25)"}}>
+            <img src={LOGO_SRC} alt="" style={{width:"85%",height:"85%",objectFit:"contain"}} />
+          </div>
+          <div>
+            <div style={{color:"#fff",fontSize:15,fontWeight:700,fontFamily:"Georgia,serif",marginBottom:5}}>Minimum Viable Stack for Full Automation</div>
+            <div style={{color:C.muted,fontSize:13,lineHeight:1.7}}>
+              For a fully automated Consultancy Register portal: <span style={{color:"#fff"}}>HubSpot CRM + ActiveCampaign + Calendly + DocuSign + Stripe + Zapier + Copilot Client Portal.</span> Total approx. <span style={{color:C.green}}>£80–£120/month</span> — eliminating 90%+ of manual admin across all 4 services.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main App ──────────────────────────────────────────────────────────────────
+function App() {
+  const [view,setView]=useState("hub");
+  const [selSvc,setSelSvc]=useState(null);
+  const [leads,setLeads]=useState({});
+  const [activeLead,setActiveLead]=useState(null);
+  const [agentLogs,setAgentLogs]=useState({});
+  const [toasts,setToasts]=useState([]);
+  const [docModal,setDocModal]=useState(null);
+
+  function toast(msg,type="success"){
+    const id=genId();
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(n=>n.id!==id)),5000);
+  }
+  function addLog(lid,msg,type="agent"){
+    setAgentLogs(l=>({...l,[lid]:[...(l[lid]||[]),{time:tstamp(),msg,type}]}));
+  }
+
+  function handleSelectSvc(id){ setSelSvc(id); setView("service"); }
+
+  function handleSubmitLead(form){
+    const svc=SERVICES[selSvc];
+    const id=genId();
+    const lead={id,service:svc.id,stage:"intake",...form,time:tstamp(),date:tdate()};
+    setLeads(l=>({...l,[id]:lead}));
+    setActiveLead(id);
+    setView("lead");
+    addLog(id,`New lead captured: ${lead.name} (${lead.company}). Running intake qualification...`,"system");
+    setTimeout(()=>{
+      addLog(id,agentMsg(svc.id,"intake",lead.name));
+      toast(`◈ ${svc.agentName}: ${lead.name} captured and qualified`,"agent");
+    },1200);
+    setTimeout(()=>{
+      setLeads(l=>({...l,[id]:{...l[id],stage:"nurture"}}));
+      addLog(id,agentMsg(svc.id,"nurture",lead.name));
+      toast(`◈ ${svc.agentName}: Stage 2 nurture email sent to ${lead.email}`,"agent");
+    },3200);
+  }
+
+  function handleAction(lid,nextKey){
+    const lead=leads[lid];
+    const svc=SERVICES[lead.service];
+    const prevStage=STAGES.find(s=>s.key===lead.stage);
+    setLeads(l=>({...l,[lid]:{...l[lid],stage:nextKey}}));
+    addLog(lid,`Stage "${prevStage?.label}" marked complete.`,"system");
+    addLog(lid,agentMsg(svc.id,nextKey,lead.name));
+    toast(`◈ ${svc.agentName}: ${STAGES.find(s=>s.key===nextKey)?.label} actioned for ${lead.name}`,"agent");
+  }
+
+  function copyLink(link){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).catch(()=>fallbackCopy(link));
+    } else { fallbackCopy(link); }
+    toast("✓ Portal link copied — ready to attach to any letter, email or form","success");
+  }
+  function fallbackCopy(text){
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  const svc=selSvc?SERVICES[selSvc]:null;
+  const aLead=activeLead?leads[activeLead]:null;
+  const aLeadSvc=aLead?SERVICES[aLead.service]:null;
+
+  return (
+    <div style={{fontFamily:"Georgia,serif",background:C.navy,minHeight:"100vh"}}>
+      <style>{`
+        *{margin:0;padding:0;box-sizing:border-box;}
+        @keyframes slideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes pulse{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1.25)}}
+        ::-webkit-scrollbar{width:4px;height:4px}
+        ::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+        ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:2px}
+        input::placeholder,textarea::placeholder{color:rgba(255,255,255,.18)!important}
+      `}</style>
+
+      <Toasts items={toasts} dismiss={id=>setToasts(t=>t.filter(n=>n.id!==id))} />
+
+      {docModal&&aLead&&aLeadSvc&&(
+        <DocPreview type={docModal} lead={aLead} svc={aLeadSvc} onClose={()=>setDocModal(null)} />
+      )}
+
+      <NavBar onHub={()=>setView("hub")} onEco={()=>setView(view==="eco"?"hub":"eco")} view={view} />
+
+      {view==="hub"    &&<HubPage onSelect={handleSelectSvc}/>}
+      {view==="eco"    &&<EcoPage/>}
+      {view==="service"&&svc&&<ServicePage svc={svc} onApply={()=>setView("apply")} onDash={()=>setView("dashboard")} leads={leads} onBack={()=>setView("hub")}/>}
+      {view==="apply"  &&svc&&<ApplyPage svc={svc} onSubmit={handleSubmitLead} onBack={()=>setView("service")}/>}
+      {view==="dashboard"&&svc&&<Dashboard svc={svc} leads={leads} onViewLead={id=>{setActiveLead(id);setView("lead");}} onBack={()=>setView("service")}/>}
+      {view==="lead"   &&aLead&&aLeadSvc&&(
+        <LeadDetail lead={aLead} svc={aLeadSvc} onAction={handleAction}
+          logs={agentLogs[aLead.id]} onCopyLink={copyLink} onShowDoc={t=>setDocModal(t)}
+          onBack={()=>setView("dashboard")}/>
+      )}
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
